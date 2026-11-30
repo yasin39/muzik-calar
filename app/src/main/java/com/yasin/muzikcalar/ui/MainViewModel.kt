@@ -51,7 +51,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val player = PlayerConnection(application)
 
     init {
-        rescanAll()
         restoreLastSession()
     }
 

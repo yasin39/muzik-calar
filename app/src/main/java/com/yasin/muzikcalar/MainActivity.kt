@@ -22,4 +22,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        // Uygulama her öne geldiğinde klasörlere eklenen ya da silinen dosyaları yakala.
+        viewModel.rescanAll()
+    }
 }
