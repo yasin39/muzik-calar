@@ -3,6 +3,7 @@ package com.yasin.muzikcalar.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +41,8 @@ fun FoldersScreen(
     isScanning: Boolean,
     onAddFolder: (Uri) -> Unit,
     onRemoveFolder: (FolderEntity) -> Unit,
-    onRescan: () -> Unit
+    onRescan: () -> Unit,
+    onOpenFolder: (FolderEntity) -> Unit
 ) {
     var folderToRemove by remember { mutableStateOf<FolderEntity?>(null) }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -73,6 +75,7 @@ fun FoldersScreen(
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(folders, key = { it.folder.id }) { item ->
                         ListItem(
+                            modifier = Modifier.clickable { onOpenFolder(item.folder) },
                             headlineContent = {
                                 Text(item.folder.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             },

@@ -9,6 +9,7 @@ data class FolderWithCount(
 
 data class TrackItem(
     val id: Long,
+    val folderId: Long,
     val uri: String,
     val title: String,
     val folderName: String,

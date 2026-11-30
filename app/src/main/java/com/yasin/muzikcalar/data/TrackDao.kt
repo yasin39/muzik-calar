@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.Flow
 abstract class TrackDao {
 
     @Query(
-        "SELECT tracks.id, tracks.uri, tracks.title, folders.name AS folderName, " +
+        "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
             "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId"
     )
     abstract fun observeAll(): Flow<List<TrackItem>>
 
     @Query(
-        "SELECT tracks.id, tracks.uri, tracks.title, folders.name AS folderName, " +
+        "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
             "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId " +
             "WHERE tracks.lastPlayedAt IS NOT NULL ORDER BY tracks.lastPlayedAt DESC LIMIT 50"
@@ -26,7 +26,7 @@ abstract class TrackDao {
     abstract fun observeRecent(): Flow<List<TrackItem>>
 
     @Query(
-        "SELECT tracks.id, tracks.uri, tracks.title, folders.name AS folderName, " +
+        "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
             "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId " +
             "WHERE tracks.isFavorite = 1"

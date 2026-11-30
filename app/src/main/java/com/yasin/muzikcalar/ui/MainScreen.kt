@@ -39,6 +39,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     var showPlayer by rememberSaveable { mutableStateOf(false) }
+    var openFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     if (showPlayer && viewModel.player.currentTitle != null) {
         val currentTrack = tracks.find { it.uri == viewModel.player.currentMediaId }
@@ -88,13 +89,28 @@ fun MainScreen(viewModel: MainViewModel) {
                     onTrackClick = { viewModel.playRecent(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) }
                 )
-                else -> FoldersScreen(
-                    folders = folders,
-                    isScanning = isScanning,
-                    onAddFolder = { viewModel.addFolder(it) },
-                    onRemoveFolder = { viewModel.removeFolder(it) },
-                    onRescan = { viewModel.rescanAll() }
-                )
+                else -> {
+                    val openFolder = folders.find { it.folder.id == openFolderId }?.folder
+                    if (openFolder != null) {
+                        val folderTracks = tracks.filter { it.folderId == openFolder.id }
+                        FolderTracksScreen(
+                            folderName = openFolder.name,
+                            tracks = folderTracks,
+                            onBack = { openFolderId = null },
+                            onTrackClick = { viewModel.playList(folderTracks, it) },
+                            onToggleFavorite = { viewModel.toggleFavorite(it) }
+                        )
+                    } else {
+                        FoldersScreen(
+                            folders = folders,
+                            isScanning = isScanning,
+                            onAddFolder = { viewModel.addFolder(it) },
+                            onRemoveFolder = { viewModel.removeFolder(it) },
+                            onRescan = { viewModel.rescanAll() },
+                            onOpenFolder = { openFolderId = it.id }
+                        )
+                    }
+                }
             }
         }
     }

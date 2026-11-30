@@ -63,6 +63,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         player.play(recentTracks.value, index)
     }
 
+    fun playList(list: List<TrackItem>, index: Int) {
+        player.play(list, index)
+    }
+
     fun playFavorite(index: Int) {
         player.play(favoriteTracks.value, index)
     }
