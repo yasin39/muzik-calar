@@ -26,7 +26,8 @@ fun FolderTracksScreen(
     tracks: List<TrackItem>,
     onBack: () -> Unit,
     onTrackClick: (Int) -> Unit,
-    onToggleFavorite: (TrackItem) -> Unit
+    onToggleFavorite: (TrackItem) -> Unit,
+    onDeleteTrack: (TrackItem) -> Unit
 ) {
     BackHandler(onBack = onBack)
     Column(modifier = Modifier.fillMaxSize()) {
@@ -48,7 +49,8 @@ fun FolderTracksScreen(
             tracks = tracks,
             emptyText = "Bu klasörde parça yok.",
             onTrackClick = onTrackClick,
-            onToggleFavorite = onToggleFavorite
+            onToggleFavorite = onToggleFavorite,
+            onDeleteTrack = onDeleteTrack
         )
     }
 }

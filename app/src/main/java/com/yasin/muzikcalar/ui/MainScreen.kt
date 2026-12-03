@@ -75,19 +75,22 @@ fun MainScreen(viewModel: MainViewModel) {
                     tracks = tracks,
                     emptyText = "Henüz parça yok.\nKlasörler tabından klasör ekleyebilirsin.",
                     onTrackClick = { viewModel.playTrack(it) },
-                    onToggleFavorite = { viewModel.toggleFavorite(it) }
+                    onToggleFavorite = { viewModel.toggleFavorite(it) },
+                    onDeleteTrack = { viewModel.deleteTrack(it) }
                 )
                 1 -> TracksScreen(
                     tracks = favoriteTracks,
                     emptyText = "Henüz favorin yok.\nParçaların yanındaki kalbe dokunarak ekleyebilirsin.",
                     onTrackClick = { viewModel.playFavorite(it) },
-                    onToggleFavorite = { viewModel.toggleFavorite(it) }
+                    onToggleFavorite = { viewModel.toggleFavorite(it) },
+                    onDeleteTrack = { viewModel.deleteTrack(it) }
                 )
                 2 -> TracksScreen(
                     tracks = recentTracks,
                     emptyText = "Henüz bir parça dinlemedin.",
                     onTrackClick = { viewModel.playRecent(it) },
-                    onToggleFavorite = { viewModel.toggleFavorite(it) }
+                    onToggleFavorite = { viewModel.toggleFavorite(it) },
+                    onDeleteTrack = { viewModel.deleteTrack(it) }
                 )
                 else -> {
                     val openFolder = folders.find { it.folder.id == openFolderId }?.folder
@@ -98,7 +101,8 @@ fun MainScreen(viewModel: MainViewModel) {
                             tracks = folderTracks,
                             onBack = { openFolderId = null },
                             onTrackClick = { viewModel.playList(folderTracks, it) },
-                            onToggleFavorite = { viewModel.toggleFavorite(it) }
+                            onToggleFavorite = { viewModel.toggleFavorite(it) },
+                            onDeleteTrack = { viewModel.deleteTrack(it) }
                         )
                     } else {
                         FoldersScreen(

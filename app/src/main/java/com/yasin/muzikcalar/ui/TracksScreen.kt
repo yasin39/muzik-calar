@@ -1,18 +1,25 @@
 package com.yasin.muzikcalar.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,22 +35,28 @@ import com.yasin.muzikcalar.data.TrackItem
 
 val FavoriteColor = Color(0xFFE53935)
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TracksScreen(
     tracks: List<TrackItem>,
     emptyText: String,
     onTrackClick: (Int) -> Unit,
-    onToggleFavorite: (TrackItem) -> Unit
+    onToggleFavorite: (TrackItem) -> Unit,
+    onDeleteTrack: (TrackItem) -> Unit
 ) {
     if (tracks.isEmpty()) {
         MessageScreen(text = emptyText)
         return
     }
+    var trackToDelete by remember { mutableStateOf<TrackItem?>(null) }
     val positionColor = if (isSystemInDarkTheme()) Color(0xFF81C784) else Color(0xFF2E7D32)
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
             ListItem(
-                modifier = Modifier.clickable { onTrackClick(index) },
+                modifier = Modifier.combinedClickable(
+                    onClick = { onTrackClick(index) },
+                    onLongClick = { trackToDelete = track }
+                ),
                 headlineContent = { Text(track.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 supportingContent = {
                     val detail = buildAnnotatedString {
@@ -72,6 +85,28 @@ fun TracksScreen(
                 }
             )
         }
+    }
+
+    val pending = trackToDelete
+    if (pending != null) {
+        AlertDialog(
+            onDismissRequest = { trackToDelete = null },
+            title = { Text("Parçayı sil") },
+            text = { Text("\"${pending.title}\" telefondan kalıcı olarak silinsin mi? Bu işlem geri alınamaz.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteTrack(pending)
+                    trackToDelete = null
+                }) {
+                    Text("Sil")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { trackToDelete = null }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
     }
 }
 

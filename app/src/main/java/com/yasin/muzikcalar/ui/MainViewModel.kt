@@ -3,6 +3,8 @@ package com.yasin.muzikcalar.ui
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.widget.Toast
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -70,6 +72,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         player.play(favoriteTracks.value, index)
     }
 
+    /** Parçanın dosyasını telefondan kalıcı olarak siler. */
+    fun deleteTrack(track: TrackItem) {
+        viewModelScope.launch {
+            player.removeFromQueue(track.uri)
+            val deleted = withContext(Dispatchers.IO) {
+                try {
+                    DocumentsContract.deleteDocument(
+                        getApplication<Application>().contentResolver,
+                        Uri.parse(track.uri)
+                    )
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            val message = if (deleted) {
+                database.trackDao().deleteById(track.id)
+                "\"${track.title}\" silindi."
+            } else {
+                "Parça silinemedi. Bu klasör eski sürümde eklendiyse, Klasörler tabından kaldırıp yeniden ekle."
+            }
+            Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
+        }
+    }
+
     fun toggleFavorite(track: TrackItem) {
         viewModelScope.launch {
             database.trackDao().setFavorite(track.id, !track.isFavorite)
@@ -88,7 +114,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.takePersistableUriPermission(
                         treeUri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                     )
                     val folder = FolderEntity(uri = treeUri.toString(), name = scanner.getFolderName(treeUri))
                     val id = database.folderDao().insert(folder)

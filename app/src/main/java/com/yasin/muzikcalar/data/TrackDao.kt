@@ -57,6 +57,9 @@ abstract class TrackDao {
     @Query("DELETE FROM tracks WHERE folderId = :folderId AND uri = :uri")
     abstract suspend fun deleteByUri(folderId: Long, uri: String)
 
+    @Query("DELETE FROM tracks WHERE id = :id")
+    abstract suspend fun deleteById(id: Long)
+
     @Query("DELETE FROM tracks WHERE folderId = :folderId")
     abstract suspend fun deleteByFolder(folderId: Long)
 

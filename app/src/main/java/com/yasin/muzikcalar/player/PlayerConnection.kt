@@ -119,6 +119,16 @@ class PlayerConnection(context: Context) {
         controller?.setPlaybackSpeed(newSpeed)
     }
 
+    /** Silinen parçayı çalma sırasından çıkarır; çalan parçaysa sıradakine geçilir. */
+    fun removeFromQueue(uri: String) {
+        val player = controller ?: return
+        for (index in player.mediaItemCount - 1 downTo 0) {
+            if (player.getMediaItemAt(index).mediaId == uri) {
+                player.removeMediaItem(index)
+            }
+        }
+    }
+
     fun release() {
         controller?.removeListener(listener)
         MediaController.releaseFuture(controllerFuture)
