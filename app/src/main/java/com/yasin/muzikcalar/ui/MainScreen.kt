@@ -119,7 +119,7 @@ fun MainScreen(viewModel: MainViewModel) {
                             onToggleFavorite = { viewModel.toggleFavorite(it) },
                             actions = actions,
                             emptyText = "Bu liste boş.\nBir parçayı basılı tutup \"Oynatma listesine ekle\" diyebilirsin.",
-                            showListenedMark = false,
+                            showListenedMark = true,
                             onRemoveFromPlaylist = { viewModel.removeFromPlaylist(openPlaylist.id, it) }
                         )
                     } else {
