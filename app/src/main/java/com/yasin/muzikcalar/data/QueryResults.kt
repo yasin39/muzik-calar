@@ -7,6 +7,11 @@ data class FolderWithCount(
     val trackCount: Int
 )
 
+data class PlaylistWithCount(
+    @Embedded val playlist: PlaylistEntity,
+    val trackCount: Int
+)
+
 data class TrackItem(
     val id: Long,
     val folderId: Long,

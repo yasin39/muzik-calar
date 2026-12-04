@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,13 +50,16 @@ fun TracksScreen(
     emptyText: String,
     onTrackClick: (Int) -> Unit,
     onToggleFavorite: (TrackItem) -> Unit,
-    onDeleteTrack: (TrackItem) -> Unit,
-    showListenedMark: Boolean = false
+    actions: TrackActions,
+    showListenedMark: Boolean = false,
+    onRemoveFromPlaylist: ((TrackItem) -> Unit)? = null
 ) {
     if (tracks.isEmpty()) {
         MessageScreen(text = emptyText)
         return
     }
+    var menuTrack by remember { mutableStateOf<TrackItem?>(null) }
+    var chooserTrack by remember { mutableStateOf<TrackItem?>(null) }
     var trackToDelete by remember { mutableStateOf<TrackItem?>(null) }
     val positionColor = positionColor()
     val listenedColor = listenedColor()
@@ -67,7 +68,7 @@ fun TracksScreen(
             ListItem(
                 modifier = Modifier.combinedClickable(
                     onClick = { onTrackClick(index) },
-                    onLongClick = { trackToDelete = track }
+                    onLongClick = { menuTrack = track }
                 ),
                 headlineContent = { Text(track.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 supportingContent = {
@@ -105,25 +106,55 @@ fun TracksScreen(
         }
     }
 
-    val pending = trackToDelete
-    if (pending != null) {
-        AlertDialog(
-            onDismissRequest = { trackToDelete = null },
-            title = { Text("Parçayı sil") },
-            text = { Text("\"${pending.title}\" telefondan kalıcı olarak silinsin mi? Bu işlem geri alınamaz.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDeleteTrack(pending)
-                    trackToDelete = null
-                }) {
-                    Text("Sil")
+    val menu = menuTrack
+    if (menu != null) {
+        TrackActionsDialog(
+            track = menu,
+            onAddToPlaylist = {
+                chooserTrack = menu
+                menuTrack = null
+            },
+            onRemoveFromPlaylist = onRemoveFromPlaylist?.let { remove ->
+                {
+                    remove(menu)
+                    menuTrack = null
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { trackToDelete = null }) {
-                    Text("Vazgeç")
-                }
-            }
+            onDelete = {
+                trackToDelete = menu
+                menuTrack = null
+            },
+            onDismiss = { menuTrack = null }
+        )
+    }
+
+    val chooser = chooserTrack
+    if (chooser != null) {
+        PlaylistChooserDialog(
+            playlists = actions.playlists,
+            onChoose = { playlistId ->
+                actions.onAddToPlaylist(playlistId, chooser)
+                chooserTrack = null
+            },
+            onCreate = { name ->
+                actions.onCreatePlaylistAndAdd(name, chooser)
+                chooserTrack = null
+            },
+            onDismiss = { chooserTrack = null }
+        )
+    }
+
+    val pending = trackToDelete
+    if (pending != null) {
+        ConfirmDialog(
+            title = "Parçayı sil",
+            text = "\"${pending.title}\" telefondan kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+            confirmText = "Sil",
+            onConfirm = {
+                actions.onDelete(pending)
+                trackToDelete = null
+            },
+            onDismiss = { trackToDelete = null }
         )
     }
 }

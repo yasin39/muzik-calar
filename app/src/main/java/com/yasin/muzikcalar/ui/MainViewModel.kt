@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.yasin.muzikcalar.data.AppDatabase
 import com.yasin.muzikcalar.data.FolderEntity
 import com.yasin.muzikcalar.data.FolderWithCount
+import com.yasin.muzikcalar.data.PlaylistEntity
+import com.yasin.muzikcalar.data.PlaylistWithCount
 import com.yasin.muzikcalar.data.TrackEntity
 import com.yasin.muzikcalar.data.TrackItem
 import com.yasin.muzikcalar.player.PlayerConnection
@@ -18,6 +20,7 @@ import com.yasin.muzikcalar.scan.FolderScanner
 import java.text.Collator
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,6 +46,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val favoriteTracks: StateFlow<List<TrackItem>> = database.trackDao().observeFavorites()
         .map { list -> list.sortedWith(compareBy(collator) { it.title }) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val playlists: StateFlow<List<PlaylistWithCount>> = database.playlistDao().observeWithCounts()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val folders: StateFlow<List<FolderWithCount>> = database.folderDao().observeWithCounts()
@@ -94,6 +100,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
         }
+    }
+
+    fun playlistTracks(playlistId: Long): Flow<List<TrackItem>> {
+        return database.playlistDao().observeTracks(playlistId)
+    }
+
+    fun createPlaylist(name: String, trackToAdd: TrackItem?) {
+        viewModelScope.launch {
+            val id = database.playlistDao().insert(PlaylistEntity(name = name))
+            if (trackToAdd != null) {
+                database.playlistDao().addTrack(id, trackToAdd.id)
+                showMessage("\"$name\" listesine eklendi.")
+            }
+        }
+    }
+
+    fun addToPlaylist(playlistId: Long, track: TrackItem) {
+        viewModelScope.launch {
+            database.playlistDao().addTrack(playlistId, track.id)
+            val name = playlists.value.find { it.playlist.id == playlistId }?.playlist?.name ?: ""
+            showMessage("\"$name\" listesine eklendi.")
+        }
+    }
+
+    fun removeFromPlaylist(playlistId: Long, track: TrackItem) {
+        viewModelScope.launch {
+            database.playlistDao().removeTrack(playlistId, track.id)
+        }
+    }
+
+    fun deletePlaylist(playlist: PlaylistEntity) {
+        viewModelScope.launch {
+            database.playlistDao().deletePlaylist(playlist.id)
+        }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(getApplication(), message, Toast.LENGTH_SHORT).show()
     }
 
     fun toggleListened(track: TrackItem) {

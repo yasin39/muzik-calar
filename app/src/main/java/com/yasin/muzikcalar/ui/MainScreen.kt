@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ private val tabs = listOf(
     Tab("Parçalar", R.drawable.ic_tracks),
     Tab("Favorilerim", R.drawable.ic_favorite),
     Tab("Son Oynatılanlar", R.drawable.ic_history),
+    Tab("Listelerim", R.drawable.ic_playlist),
     Tab("Klasörler", R.drawable.ic_folder)
 )
 
@@ -40,6 +42,14 @@ fun MainScreen(viewModel: MainViewModel) {
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     var openFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val actions = TrackActions(
+        playlists = playlists,
+        onAddToPlaylist = { playlistId, track -> viewModel.addToPlaylist(playlistId, track) },
+        onCreatePlaylistAndAdd = { name, track -> viewModel.createPlaylist(name, track) },
+        onDelete = { viewModel.deleteTrack(it) }
+    )
 
     if (showPlayer && viewModel.player.currentTitle != null) {
         val currentTrack = tracks.find { it.uri == viewModel.player.currentMediaId }
@@ -78,7 +88,7 @@ fun MainScreen(viewModel: MainViewModel) {
                     emptyText = "Henüz parça yok.\nKlasörler tabından klasör ekleyebilirsin.",
                     onTrackClick = { viewModel.playTrack(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
-                    onDeleteTrack = { viewModel.deleteTrack(it) },
+                    actions = actions,
                     showListenedMark = true
                 )
                 1 -> TracksScreen(
@@ -86,15 +96,41 @@ fun MainScreen(viewModel: MainViewModel) {
                     emptyText = "Henüz favorin yok.\nParçaların yanındaki kalbe dokunarak ekleyebilirsin.",
                     onTrackClick = { viewModel.playFavorite(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
-                    onDeleteTrack = { viewModel.deleteTrack(it) }
+                    actions = actions
                 )
                 2 -> TracksScreen(
                     tracks = recentTracks,
                     emptyText = "Henüz bir parça dinlemedin.",
                     onTrackClick = { viewModel.playRecent(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
-                    onDeleteTrack = { viewModel.deleteTrack(it) }
+                    actions = actions
                 )
+                3 -> {
+                    val openPlaylist = playlists.find { it.playlist.id == openPlaylistId }?.playlist
+                    if (openPlaylist != null) {
+                        val playlistTracks by remember(openPlaylist.id) {
+                            viewModel.playlistTracks(openPlaylist.id)
+                        }.collectAsStateWithLifecycle(emptyList())
+                        FolderTracksScreen(
+                            folderName = openPlaylist.name,
+                            tracks = playlistTracks,
+                            onBack = { openPlaylistId = null },
+                            onTrackClick = { viewModel.playList(playlistTracks, it) },
+                            onToggleFavorite = { viewModel.toggleFavorite(it) },
+                            actions = actions,
+                            emptyText = "Bu liste boş.\nBir parçayı basılı tutup \"Oynatma listesine ekle\" diyebilirsin.",
+                            showListenedMark = false,
+                            onRemoveFromPlaylist = { viewModel.removeFromPlaylist(openPlaylist.id, it) }
+                        )
+                    } else {
+                        PlaylistsScreen(
+                            playlists = playlists,
+                            onOpen = { openPlaylistId = it.id },
+                            onCreate = { viewModel.createPlaylist(it, null) },
+                            onDelete = { viewModel.deletePlaylist(it) }
+                        )
+                    }
+                }
                 else -> {
                     val openFolder = folders.find { it.folder.id == openFolderId }?.folder
                     if (openFolder != null) {
@@ -105,7 +141,7 @@ fun MainScreen(viewModel: MainViewModel) {
                             onBack = { openFolderId = null },
                             onTrackClick = { viewModel.playList(folderTracks, it) },
                             onToggleFavorite = { viewModel.toggleFavorite(it) },
-                            onDeleteTrack = { viewModel.deleteTrack(it) }
+                            actions = actions
                         )
                     } else {
                         FoldersScreen(

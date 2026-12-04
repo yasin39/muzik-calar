@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.yasin.muzikcalar.R
 import com.yasin.muzikcalar.data.TrackItem
 
-/** Klasörler tabında seçilen klasörün parçaları. */
+/** Seçilen klasörün ya da oynatma listesinin parçaları, başlık ve geri tuşuyla. */
 @Composable
 fun FolderTracksScreen(
     folderName: String,
@@ -27,7 +27,10 @@ fun FolderTracksScreen(
     onBack: () -> Unit,
     onTrackClick: (Int) -> Unit,
     onToggleFavorite: (TrackItem) -> Unit,
-    onDeleteTrack: (TrackItem) -> Unit
+    actions: TrackActions,
+    emptyText: String = "Bu klasörde parça yok.",
+    showListenedMark: Boolean = true,
+    onRemoveFromPlaylist: ((TrackItem) -> Unit)? = null
 ) {
     BackHandler(onBack = onBack)
     Column(modifier = Modifier.fillMaxSize()) {
@@ -47,11 +50,12 @@ fun FolderTracksScreen(
         }
         TracksScreen(
             tracks = tracks,
-            emptyText = "Bu klasörde parça yok.",
+            emptyText = emptyText,
             onTrackClick = onTrackClick,
             onToggleFavorite = onToggleFavorite,
-            onDeleteTrack = onDeleteTrack,
-            showListenedMark = true
+            actions = actions,
+            showListenedMark = showListenedMark,
+            onRemoveFromPlaylist = onRemoveFromPlaylist
         )
     }
 }

@@ -33,6 +33,9 @@ abstract class TrackDao {
     )
     abstract fun observeFavorites(): Flow<List<TrackItem>>
 
+    @Query("UPDATE tracks SET isListened = 1 WHERE uri = :uri")
+    abstract suspend fun markListened(uri: String)
+
     @Query("UPDATE tracks SET isListened = :isListened WHERE id = :id")
     abstract suspend fun setListened(id: Long, isListened: Boolean)
 

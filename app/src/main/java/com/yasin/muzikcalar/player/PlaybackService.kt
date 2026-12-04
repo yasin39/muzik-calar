@@ -58,12 +58,23 @@ class PlaybackService : MediaSessionService() {
             reason: Int
         ) {
             val oldId = oldPosition.mediaItem?.mediaId ?: return
+            if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
+                // Parça sonuna kadar çalındı (tekrarla açıkken de).
+                markListened(oldId)
+            }
             if (oldId == newPosition.mediaItem?.mediaId) {
                 return
             }
             // Parça sonuna kadar dinlendiyse bir dahaki sefere baştan başlasın.
             val position = if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) 0L else oldPosition.positionMs
             savePosition(oldId, position)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED) {
+                // Listenin son parçası sonuna kadar çalındı.
+                mediaSession?.player?.currentMediaItem?.mediaId?.let { markListened(it) }
+            }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -188,6 +199,12 @@ class PlaybackService : MediaSessionService() {
     private fun savePosition(mediaId: String, positionMs: Long) {
         saveScope.launch {
             trackDao.savePosition(mediaId, positionMs.coerceAtLeast(0L))
+        }
+    }
+
+    private fun markListened(mediaId: String) {
+        saveScope.launch {
+            trackDao.markListened(mediaId)
         }
     }
 
