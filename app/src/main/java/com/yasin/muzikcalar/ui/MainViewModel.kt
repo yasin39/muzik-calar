@@ -96,6 +96,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun toggleListened(track: TrackItem) {
+        viewModelScope.launch {
+            database.trackDao().setListened(track.id, !track.isListened)
+        }
+    }
+
     fun toggleFavorite(track: TrackItem) {
         viewModelScope.launch {
             database.trackDao().setFavorite(track.id, !track.isFavorite)

@@ -50,7 +50,8 @@ fun FolderTracksScreen(
             emptyText = "Bu klasörde parça yok.",
             onTrackClick = onTrackClick,
             onToggleFavorite = onToggleFavorite,
-            onDeleteTrack = onDeleteTrack
+            onDeleteTrack = onDeleteTrack,
+            showListenedMark = true
         )
     }
 }

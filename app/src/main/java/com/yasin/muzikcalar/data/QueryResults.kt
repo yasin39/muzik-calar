@@ -15,5 +15,6 @@ data class TrackItem(
     val folderName: String,
     val lastPositionMs: Long,
     val lastPlayedAt: Long?,
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
+    val isListened: Boolean
 )

@@ -47,6 +47,8 @@ fun MainScreen(viewModel: MainViewModel) {
             player = viewModel.player,
             isFavorite = currentTrack?.isFavorite == true,
             onToggleFavorite = { currentTrack?.let { viewModel.toggleFavorite(it) } },
+            isListened = currentTrack?.isListened == true,
+            onToggleListened = { currentTrack?.let { viewModel.toggleListened(it) } },
             onClose = { showPlayer = false }
         )
         return
@@ -76,7 +78,8 @@ fun MainScreen(viewModel: MainViewModel) {
                     emptyText = "Henüz parça yok.\nKlasörler tabından klasör ekleyebilirsin.",
                     onTrackClick = { viewModel.playTrack(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
-                    onDeleteTrack = { viewModel.deleteTrack(it) }
+                    onDeleteTrack = { viewModel.deleteTrack(it) },
+                    showListenedMark = true
                 )
                 1 -> TracksScreen(
                     tracks = favoriteTracks,

@@ -35,6 +35,16 @@ import com.yasin.muzikcalar.data.TrackItem
 
 val FavoriteColor = Color(0xFFE53935)
 
+@Composable
+fun listenedColor(): Color {
+    return if (isSystemInDarkTheme()) Color(0xFF81C784) else Color(0xFF2E7D32)
+}
+
+@Composable
+fun positionColor(): Color {
+    return if (isSystemInDarkTheme()) Color(0xFF90CAF9) else Color(0xFF1565C0)
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TracksScreen(
@@ -42,14 +52,16 @@ fun TracksScreen(
     emptyText: String,
     onTrackClick: (Int) -> Unit,
     onToggleFavorite: (TrackItem) -> Unit,
-    onDeleteTrack: (TrackItem) -> Unit
+    onDeleteTrack: (TrackItem) -> Unit,
+    showListenedMark: Boolean = false
 ) {
     if (tracks.isEmpty()) {
         MessageScreen(text = emptyText)
         return
     }
     var trackToDelete by remember { mutableStateOf<TrackItem?>(null) }
-    val positionColor = if (isSystemInDarkTheme()) Color(0xFF81C784) else Color(0xFF2E7D32)
+    val positionColor = positionColor()
+    val listenedColor = listenedColor()
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
             ListItem(
@@ -61,6 +73,12 @@ fun TracksScreen(
                 supportingContent = {
                     val detail = buildAnnotatedString {
                         append(track.folderName)
+                        if (showListenedMark && track.isListened) {
+                            append(" · ")
+                            withStyle(SpanStyle(color = listenedColor)) {
+                                append("✓ Dinlendi")
+                            }
+                        }
                         if (track.lastPositionMs > 0) {
                             append(" · ")
                             withStyle(SpanStyle(color = positionColor)) {
@@ -68,7 +86,7 @@ fun TracksScreen(
                             }
                         }
                     }
-                    Text(detail, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(detail, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
                 trailingContent = {
                     IconButton(onClick = { onToggleFavorite(track) }) {

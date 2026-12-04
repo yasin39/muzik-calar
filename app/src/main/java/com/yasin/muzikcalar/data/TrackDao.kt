@@ -12,14 +12,14 @@ abstract class TrackDao {
 
     @Query(
         "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
-            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
+            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite, tracks.isListened " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId"
     )
     abstract fun observeAll(): Flow<List<TrackItem>>
 
     @Query(
         "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
-            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
+            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite, tracks.isListened " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId " +
             "WHERE tracks.lastPlayedAt IS NOT NULL ORDER BY tracks.lastPlayedAt DESC LIMIT 50"
     )
@@ -27,11 +27,14 @@ abstract class TrackDao {
 
     @Query(
         "SELECT tracks.id, tracks.folderId, tracks.uri, tracks.title, folders.name AS folderName, " +
-            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite " +
+            "tracks.lastPositionMs, tracks.lastPlayedAt, tracks.isFavorite, tracks.isListened " +
             "FROM tracks INNER JOIN folders ON folders.id = tracks.folderId " +
             "WHERE tracks.isFavorite = 1"
     )
     abstract fun observeFavorites(): Flow<List<TrackItem>>
+
+    @Query("UPDATE tracks SET isListened = :isListened WHERE id = :id")
+    abstract suspend fun setListened(id: Long, isListened: Boolean)
 
     @Query("UPDATE tracks SET isFavorite = :isFavorite WHERE id = :id")
     abstract suspend fun setFavorite(id: Long, isFavorite: Boolean)

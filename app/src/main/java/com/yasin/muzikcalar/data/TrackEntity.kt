@@ -27,5 +27,7 @@ data class TrackEntity(
     @ColumnInfo(defaultValue = "0") val lastPositionMs: Long = 0,
     /** Son çalınma zamanı; hiç çalınmadıysa null. */
     val lastPlayedAt: Long? = null,
-    @ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false,
+    /** Kullanıcının "Parça dinlendi" olarak işaretlediği parçalar. */
+    @ColumnInfo(defaultValue = "0") val isListened: Boolean = false
 )

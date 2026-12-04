@@ -102,6 +102,16 @@ class PlayerConnection(context: Context) {
         controller?.seekToPreviousMediaItem()
     }
 
+    /** Çalan parçayı verilen kadar ileri (artı) ya da geri (eksi) sarar. */
+    fun seekBy(offsetMs: Long) {
+        val player = controller ?: return
+        var target = player.currentPosition + offsetMs
+        if (player.duration > 0) {
+            target = target.coerceAtMost(player.duration)
+        }
+        player.seekTo(target.coerceAtLeast(0L))
+    }
+
     fun seekTo(positionMs: Long) {
         controller?.seekTo(positionMs)
     }

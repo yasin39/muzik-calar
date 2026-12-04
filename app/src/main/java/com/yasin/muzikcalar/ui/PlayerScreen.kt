@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,8 +81,11 @@ fun PlayerScreen(
     player: PlayerConnection,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
+    isListened: Boolean,
+    onToggleListened: () -> Unit,
     onClose: () -> Unit
 ) {
+    val listenedColor = listenedColor()
     BackHandler(onBack = onClose)
 
     var positionMs by remember { mutableLongStateOf(player.positionMs) }
@@ -104,11 +108,43 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) {
                     Icon(painterResource(R.drawable.ic_expand_more), contentDescription = "Kapat")
                 }
                 Spacer(modifier = Modifier.weight(1f))
+                FilterChip(
+                    selected = isListened,
+                    onClick = onToggleListened,
+                    label = { Text(if (isListened) "Parça dinlendi" else "Dinlendi işaretle") },
+                    leadingIcon = if (isListened) {
+                        {
+                            Icon(
+                                painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                tint = listenedColor,
+                                modifier = Modifier.size(FilterChipDefaults.IconSize)
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = listenedColor.copy(alpha = 0.15f),
+                        selectedLabelColor = listenedColor
+                    )
+                )
+                IconButton(onClick = { player.toggleRepeatOne() }) {
+                    Icon(
+                        painterResource(R.drawable.ic_repeat_one),
+                        contentDescription = if (player.isRepeatingOne) "Tekrarı kapat" else "Parçayı tekrarla",
+                        tint = if (player.isRepeatingOne) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        }
+                    )
+                }
                 IconButton(onClick = onToggleFavorite) {
                     if (isFavorite) {
                         Icon(
@@ -158,11 +194,12 @@ fun PlayerScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                // Sol tarafta yer tutucu: oynatma düğmeleri ortada kalsın diye tekrarla düğmesiyle aynı genişlikte.
-                Spacer(modifier = Modifier.size(48.dp))
-                IconButton(onClick = { player.previous() }, modifier = Modifier.size(56.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconButton(onClick = { player.previous() }, modifier = Modifier.size(48.dp)) {
                     Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Önceki")
+                }
+                IconButton(onClick = { player.seekBy(-5_000L) }, modifier = Modifier.size(48.dp)) {
+                    Text("-5", style = MaterialTheme.typography.titleMedium)
                 }
                 FilledIconButton(onClick = { player.togglePlayPause() }, modifier = Modifier.size(72.dp)) {
                     Icon(
@@ -171,21 +208,14 @@ fun PlayerScreen(
                         modifier = Modifier.size(40.dp)
                     )
                 }
-                IconButton(onClick = { player.next() }, enabled = player.hasNext, modifier = Modifier.size(56.dp)) {
+                IconButton(onClick = { player.seekBy(5_000L) }, modifier = Modifier.size(48.dp)) {
+                    Text("+5", style = MaterialTheme.typography.titleMedium)
+                }
+                IconButton(onClick = { player.next() }, enabled = player.hasNext, modifier = Modifier.size(48.dp)) {
                     Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Sonraki")
                 }
-                IconButton(onClick = { player.toggleRepeatOne() }, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        painterResource(R.drawable.ic_repeat_one),
-                        contentDescription = if (player.isRepeatingOne) "Tekrarı kapat" else "Parçayı tekrarla",
-                        tint = if (player.isRepeatingOne) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        }
-                    )
-                }
             }
+            Text("saniye", style = MaterialTheme.typography.labelSmall)
             Spacer(modifier = Modifier.height(32.dp))
 
             Text("Hız", style = MaterialTheme.typography.titleSmall)
