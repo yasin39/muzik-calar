@@ -5,9 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import com.yasin.muzikcalar.player.SleepTimer
 import com.yasin.muzikcalar.ui.AppTheme
 import com.yasin.muzikcalar.ui.MainScreen
 import com.yasin.muzikcalar.ui.MainViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -19,6 +22,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 MainScreen(viewModel = viewModel)
+            }
+        }
+        lifecycleScope.launch {
+            SleepTimer.finished.collect {
+                finishAndRemoveTask()
             }
         }
     }

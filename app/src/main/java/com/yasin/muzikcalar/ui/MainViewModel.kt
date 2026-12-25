@@ -16,6 +16,7 @@ import com.yasin.muzikcalar.data.PlaylistWithCount
 import com.yasin.muzikcalar.data.TrackEntity
 import com.yasin.muzikcalar.data.TrackItem
 import com.yasin.muzikcalar.player.PlayerConnection
+import com.yasin.muzikcalar.player.SleepTimer
 import com.yasin.muzikcalar.scan.FolderScanner
 import java.text.Collator
 import java.util.Locale
@@ -210,6 +211,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } finally {
                 scanning.value = false
             }
+        }
+    }
+
+    /** Uygulamayı ilk kurulduğu boş hâle getirir. Telefondaki ses dosyalarına dokunmaz. */
+    fun resetAll() {
+        viewModelScope.launch {
+            // Süren tarama silinen klasöre parça eklemeye çalışmasın diye önce bitmesini bekle.
+            while (scanning.value) {
+                scanning.first { !it }
+            }
+            scanning.value = true
+            try {
+                SleepTimer.cancel()
+                player.reset()
+                withContext(Dispatchers.IO) {
+                    database.clearAllTables()
+                    releaseFolderPermissions()
+                }
+                showMessage("Müzik çalar sıfırlandı.")
+            } finally {
+                scanning.value = false
+            }
+        }
+    }
+
+    private fun releaseFolderPermissions() {
+        val resolver = getApplication<Application>().contentResolver
+        for (permission in resolver.persistedUriPermissions) {
+            var flags = 0
+            if (permission.isReadPermission) {
+                flags = flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            }
+            if (permission.isWritePermission) {
+                flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            }
+            resolver.releasePersistableUriPermission(permission.uri, flags)
         }
     }
 

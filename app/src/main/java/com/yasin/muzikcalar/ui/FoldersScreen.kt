@@ -42,8 +42,10 @@ fun FoldersScreen(
     onAddFolder: (Uri) -> Unit,
     onRemoveFolder: (FolderEntity) -> Unit,
     onRescan: () -> Unit,
-    onOpenFolder: (FolderEntity) -> Unit
+    onOpenFolder: (FolderEntity) -> Unit,
+    onReset: () -> Unit
 ) {
+    var showResetDialog by remember { mutableStateOf(false) }
     var folderToRemove by remember { mutableStateOf<FolderEntity?>(null) }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -62,6 +64,9 @@ fun FoldersScreen(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f)
                 )
+                TextButton(onClick = { showResetDialog = true }) {
+                    Text("Sıfırla")
+                }
                 IconButton(onClick = onRescan, enabled = !isScanning) {
                     Icon(painterResource(R.drawable.ic_refresh), contentDescription = "Yeniden tara")
                 }
@@ -98,6 +103,20 @@ fun FoldersScreen(
             icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
             text = { Text("Klasör ekle") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+        )
+    }
+
+    if (showResetDialog) {
+        ConfirmDialog(
+            title = "Müzik çaları sıfırla",
+            text = "Eklediğin klasörler, parçalar, favoriler, oynatma listeleri, \"dinlendi\" işaretleri ve " +
+                "kaldığın yerler silinsin mi? Bu işlem geri alınamaz. Telefondaki müzik dosyaların silinmez.",
+            confirmText = "Sıfırla",
+            onConfirm = {
+                onReset()
+                showResetDialog = false
+            },
+            onDismiss = { showResetDialog = false }
         )
     }
 

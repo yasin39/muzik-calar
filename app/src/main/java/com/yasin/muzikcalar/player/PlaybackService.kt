@@ -3,11 +3,14 @@ package com.yasin.muzikcalar.player
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
@@ -15,6 +18,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.yasin.muzikcalar.MainActivity
 import com.yasin.muzikcalar.data.AppDatabase
 import com.yasin.muzikcalar.data.TrackDao
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -77,7 +81,14 @@ class PlaybackService : MediaSessionService() {
             }
         }
 
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+            shuffleFromCurrentItem()
+        }
+
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
+                shuffleFromCurrentItem()
+            }
             if (mediaItem == null ||
                 reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED ||
                 reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
@@ -148,6 +159,12 @@ class PlaybackService : MediaSessionService() {
             .setCallback(callback)
             .setSessionActivity(openAppIntent)
             .build()
+        mainScope.launch {
+            SleepTimer.finished.collect {
+                mediaSession?.player?.pause()
+                stopSelf()
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
@@ -177,6 +194,23 @@ class PlaybackService : MediaSessionService() {
         return mediaItems.map { item ->
             item.buildUpon().setUri(Uri.parse(item.mediaId)).build()
         }.toMutableList()
+    }
+
+    /**
+     * Karışık çalma açıksa çalan parçayı sıranın başına koyup kalanları karıştırır.
+     * Media3'ün kendi sırasında çalan parça ortaya düşebiliyor; o zaman ondan
+     * önceki parçalar hiç çalınmadan liste bitiyor.
+     */
+    @OptIn(UnstableApi::class)
+    private fun shuffleFromCurrentItem() {
+        val player = mediaSession?.player as? ExoPlayer ?: return
+        if (!player.shuffleModeEnabled || player.mediaItemCount == 0) {
+            return
+        }
+        val current = player.currentMediaItemIndex
+        val others = (0 until player.mediaItemCount).filter { it != current }.shuffled()
+        val order = (listOf(current) + others).toIntArray()
+        player.setShuffleOrder(DefaultShuffleOrder(order, Random.nextLong()))
     }
 
     private fun startPeriodicSave() {

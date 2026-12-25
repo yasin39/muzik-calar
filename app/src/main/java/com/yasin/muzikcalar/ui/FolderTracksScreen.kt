@@ -28,6 +28,8 @@ fun FolderTracksScreen(
     onTrackClick: (Int) -> Unit,
     onToggleFavorite: (TrackItem) -> Unit,
     actions: TrackActions,
+    isShuffling: Boolean,
+    onToggleShuffle: () -> Unit,
     emptyText: String = "Bu klasörde parça yok.",
     showListenedMark: Boolean = true,
     onRemoveFromPlaylist: ((TrackItem) -> Unit)? = null
@@ -45,8 +47,10 @@ fun FolderTracksScreen(
                 text = "$folderName (${tracks.size})",
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            ShuffleChip(isShuffling = isShuffling, onToggle = onToggleShuffle)
         }
         TracksScreen(
             tracks = tracks,

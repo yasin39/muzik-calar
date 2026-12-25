@@ -113,6 +113,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         }.collectAsStateWithLifecycle(emptyList())
                         FolderTracksScreen(
                             folderName = openPlaylist.name,
+                            isShuffling = viewModel.player.isShuffling,
+                            onToggleShuffle = { viewModel.player.toggleShuffle() },
                             tracks = playlistTracks,
                             onBack = { openPlaylistId = null },
                             onTrackClick = { viewModel.playList(playlistTracks, it) },
@@ -137,6 +139,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         val folderTracks = tracks.filter { it.folderId == openFolder.id }
                         FolderTracksScreen(
                             folderName = openFolder.name,
+                            isShuffling = viewModel.player.isShuffling,
+                            onToggleShuffle = { viewModel.player.toggleShuffle() },
                             tracks = folderTracks,
                             onBack = { openFolderId = null },
                             onTrackClick = { viewModel.playList(folderTracks, it) },
@@ -150,7 +154,8 @@ fun MainScreen(viewModel: MainViewModel) {
                             onAddFolder = { viewModel.addFolder(it) },
                             onRemoveFolder = { viewModel.removeFolder(it) },
                             onRescan = { viewModel.rescanAll() },
-                            onOpenFolder = { openFolderId = it.id }
+                            onOpenFolder = { openFolderId = it.id },
+                            onReset = { viewModel.resetAll() }
                         )
                     }
                 }

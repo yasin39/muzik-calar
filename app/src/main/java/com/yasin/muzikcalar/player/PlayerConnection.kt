@@ -38,6 +38,8 @@ class PlayerConnection(context: Context) {
         private set
     var isRepeatingOne by mutableStateOf(false)
         private set
+    var isShuffling by mutableStateOf(false)
+        private set
 
     val positionMs: Long
         get() = controller?.currentPosition ?: 0L
@@ -125,6 +127,11 @@ class PlayerConnection(context: Context) {
         }
     }
 
+    fun toggleShuffle() {
+        val player = controller ?: return
+        player.shuffleModeEnabled = !player.shuffleModeEnabled
+    }
+
     fun changeSpeed(newSpeed: Float) {
         controller?.setPlaybackSpeed(newSpeed)
     }
@@ -137,6 +144,16 @@ class PlayerConnection(context: Context) {
                 player.removeMediaItem(index)
             }
         }
+    }
+
+    /** Çalmayı durdurur, sırayı boşaltır ve hız, tekrar, karışık ayarlarını başa alır. */
+    fun reset() {
+        val player = controller ?: return
+        player.stop()
+        player.clearMediaItems()
+        player.setPlaybackSpeed(1f)
+        player.repeatMode = Player.REPEAT_MODE_OFF
+        player.shuffleModeEnabled = false
     }
 
     fun release() {
@@ -169,5 +186,6 @@ class PlayerConnection(context: Context) {
         hasNext = player.hasNextMediaItem()
         speed = player.playbackParameters.speed
         isRepeatingOne = player.repeatMode == Player.REPEAT_MODE_ONE
+        isShuffling = player.shuffleModeEnabled
     }
 }

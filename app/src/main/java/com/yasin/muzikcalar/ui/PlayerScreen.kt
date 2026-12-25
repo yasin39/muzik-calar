@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yasin.muzikcalar.R
 import com.yasin.muzikcalar.player.PlayerConnection
+import com.yasin.muzikcalar.player.SleepTimer
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -90,6 +91,8 @@ fun PlayerScreen(
 
     var positionMs by remember { mutableLongStateOf(player.positionMs) }
     var durationMs by remember { mutableLongStateOf(player.durationMs) }
+    var timerRemainingMs by remember { mutableLongStateOf(SleepTimer.remainingMs) }
+    var showTimerDialog by remember { mutableStateOf(false) }
     var isDragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableFloatStateOf(0f) }
 
@@ -99,6 +102,7 @@ fun PlayerScreen(
                 positionMs = player.positionMs
             }
             durationMs = player.durationMs
+            timerRemainingMs = SleepTimer.remainingMs
             delay(500)
         }
     }
@@ -231,9 +235,60 @@ fun PlayerScreen(
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShuffleChip(isShuffling = player.isShuffling, onToggle = { player.toggleShuffle() })
+                FilterChip(
+                    selected = SleepTimer.isRunning,
+                    onClick = { showTimerDialog = true },
+                    label = {
+                        Text(if (SleepTimer.isRunning) "Kapanmaya ${formatTime(timerRemainingMs)}" else "Zamanlayıcı")
+                    },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_timer),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                )
+            }
             Spacer(modifier = Modifier.weight(1f))
         }
     }
+
+    if (showTimerDialog) {
+        SleepTimerDialog(
+            isRunning = SleepTimer.isRunning,
+            onStart = { minutes ->
+                SleepTimer.start(minutes)
+                timerRemainingMs = SleepTimer.remainingMs
+                showTimerDialog = false
+            },
+            onCancelTimer = {
+                SleepTimer.cancel()
+                showTimerDialog = false
+            },
+            onDismiss = { showTimerDialog = false }
+        )
+    }
+}
+
+/** Karışık çalmayı açıp kapatan düğme; liste başlığında ve oynatıcıda kullanılır. */
+@Composable
+fun ShuffleChip(isShuffling: Boolean, onToggle: () -> Unit) {
+    FilterChip(
+        selected = isShuffling,
+        onClick = onToggle,
+        label = { Text("Karışık") },
+        leadingIcon = {
+            Icon(
+                painterResource(R.drawable.ic_shuffle),
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize)
+            )
+        }
+    )
 }
 
 fun formatTime(ms: Long): String {
