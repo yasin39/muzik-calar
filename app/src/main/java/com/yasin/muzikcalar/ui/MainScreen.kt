@@ -3,6 +3,7 @@ package com.yasin.muzikcalar.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -41,6 +42,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     var showPlayer by rememberSaveable { mutableStateOf(false) }
+    var searchText by rememberSaveable { mutableStateOf("") }
     var openFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
     var openPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
@@ -81,15 +83,15 @@ fun MainScreen(viewModel: MainViewModel) {
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             when (selectedTab) {
-                0 -> TracksScreen(
+                0 -> AllTracksScreen(
                     tracks = tracks,
-                    emptyText = "Henüz parça yok.\nKlasörler tabından klasör ekleyebilirsin.",
-                    onTrackClick = { viewModel.playTrack(it) },
+                    searchText = searchText,
+                    onSearchTextChange = { searchText = it },
+                    onTrackClick = { viewModel.playTrack(tracks.indexOf(it)) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
-                    actions = actions,
-                    showListenedMark = true
+                    actions = actions
                 )
                 1 -> TracksScreen(
                     tracks = favoriteTracks,
